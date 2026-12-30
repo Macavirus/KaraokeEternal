@@ -3,7 +3,8 @@ import clsx from 'clsx'
 import styles from './Buttons.css'
 
 interface ButtonsProps {
-  btnWidth: number
+  // omit to inherit --btn-width from the parent's CSS
+  btnWidth?: number
   className?: string
   children?: React.ReactNode
   isExpanded: boolean
@@ -13,7 +14,7 @@ interface ButtonsProps {
 const Buttons = ({ btnWidth, className, children, isExpanded }: ButtonsProps) => (
   <div
     className={clsx(styles.container, className)}
-    style={{ '--btn-width': `${btnWidth}px` } as React.CSSProperties}
+    style={btnWidth === undefined ? undefined : { '--btn-width': `${btnWidth}px` } as React.CSSProperties}
     {...(isExpanded && { 'data-expanded': '' })}
   >
     {children}
