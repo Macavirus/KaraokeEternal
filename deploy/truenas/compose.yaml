@@ -1,0 +1,29 @@
+# TrueNAS SCALE 24.10+ Custom App (Apps > Discover Apps > Custom App > Install via YAML).
+# See README.md in this folder before installing. Contains no secrets.
+services:
+  karaoke-eternal:
+    # REPLACE: <owner>, the tag and the digest with the values from the image
+    # workflow's run summary (see "Getting the image digest" in README.md)
+    image: ghcr.io/<owner>/karaoke-eternal:v2.1.0-lang.1@sha256:0000000000000000000000000000000000000000000000000000000000000000
+    # same as the image's default; kept explicit so it's visible in the UI
+    command: ["-p", "8080", "--data", "/config", "--serverLogLevel", "0", "--scannerLogLevel", "0"]
+    environment:
+      # the server starts as root, then drops to the TrueNAS "apps" user/group
+      PUID: "568"
+      PGID: "568"
+      # REPLACE: with your timezone
+      TZ: "Europe/Amsterdam"
+    ports:
+      - "8424:8080"
+    volumes:
+      # REPLACE: database dataset; must be writable by 568:568
+      - type: bind
+        source: /mnt/tank/apps/karaoke-eternal/config
+        target: /config
+      # REPLACE: media dataset; read-only. In the app, add /mnt/karaoke
+      # under Account > Media Folders
+      - type: bind
+        source: /mnt/tank/media/karaoke
+        target: /mnt/karaoke
+        read_only: true
+    restart: unless-stopped
