@@ -81,6 +81,21 @@
   margin-top: var(--space-xs);
 }
 
+/* pushed right so titles keep their alignment; capped so the title keeps most of the row */
+.language {
+  margin-left: auto;
+  margin-right: var(--space-s);
+  flex-shrink: 0;
+  max-width: 30%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  padding: 2px var(--space-s);
+  border-radius: var(--border-radius);
+  color: var(--color-gray-7);
+  background-color: hsl(var(--hue-blue), 30%, 14%);
+  font-size: 12px;
+}
+
 /* Buttons */
 .btn {
   position: relative;

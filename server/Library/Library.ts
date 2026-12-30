@@ -44,7 +44,15 @@ class Library {
     {
       const query = sql`
         SELECT duration, songs.artistId AS artistId, songs.songId AS songId, songs.title AS title,
-          MAX(isPreferred) AS isPreferred, COUNT(DISTINCT media.mediaId) AS numMedia
+          MAX(isPreferred) AS isPreferred, COUNT(DISTINCT media.mediaId) AS numMedia,
+          (
+            -- same precedence as getSong()
+            SELECT m.language
+            FROM media m INNER JOIN paths p USING (pathId)
+            WHERE m.songId = songs.songId AND m.language IS NOT NULL
+            ORDER BY m.isPreferred DESC, p.priority ASC
+            LIMIT 1
+          ) AS language
         FROM media
           INNER JOIN songs USING (songId)
           INNER JOIN paths USING (pathId)
@@ -112,6 +120,9 @@ class Library {
       if (entities[mediaId].isPreferred) media = entities[mediaId]
     }
 
+    // the preferred media's language, else the first tagged one by path priority
+    const language = media.language ?? result.map(id => entities[id].language).find(Boolean) ?? null
+
     return {
       [songId]: {
         artistId: media.artistId,
@@ -119,6 +130,7 @@ class Library {
         songId: media.songId,
         title: media.title,
         numMedia: result.length,
+        language,
       },
     }
   }

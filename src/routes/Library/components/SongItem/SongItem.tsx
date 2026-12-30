@@ -17,6 +17,7 @@ interface SongItemProps {
   artist?: string
   title: string
   duration: number
+  language?: string | null
   onSongQueue(songId: number): void
   onSongStarClick(songId: number): void
   onSongInfo(songId: number): void
@@ -34,6 +35,7 @@ const SongItem = ({
   artist,
   title,
   duration,
+  language,
   onSongQueue,
   onSongStarClick,
   onSongInfo,
@@ -114,6 +116,11 @@ const SongItem = ({
             </div>
           )}
         </div>
+        {language && (
+          <div className={styles.language} title={`Language: ${language}`}>
+            {language}
+          </div>
+        )}
       </div>
 
       <Buttons btnWidth={56} isExpanded={expanded}>

@@ -12,6 +12,7 @@ import {
   providerSearchCancel,
   providerSearchRequest,
   scrollSearchResults,
+  LANGUAGE_UNSPECIFIED,
   type ProviderFetchView,
 } from '../../modules/library'
 import getSearchResults from '../../selectors/getSearchResults'
@@ -39,6 +40,7 @@ interface SearchResultsProps {
 interface CustomRowProps {
   highlight: RegExp | null
   filterStarred: boolean
+  filterLanguage: string | null
   songsResult: number[]
   songs: Record<number, Song>
   artists: Record<number, Artist>
@@ -72,6 +74,7 @@ const RowComponent = ({
   style,
   highlight,
   filterStarred,
+  filterLanguage,
   songsResult,
   songs,
   artists,
@@ -106,6 +109,8 @@ const RowComponent = ({
         {' '}
         {filterStarred ? 'starred ' : ''}
         {songsResult.length === 1 ? 'song' : 'songs'}
+        {filterLanguage === LANGUAGE_UNSPECIFIED && ' with unspecified language'}
+        {filterLanguage && ` in ${filterLanguage}`}
       </div>
     )
   }
@@ -227,6 +232,7 @@ const SearchResults = ({ ui }: SearchResultsProps) => {
   const {
     filterStr,
     filterStarred,
+    filterLanguage,
     isProviderSearchActive,
     providerSearchQuery,
     providerResults,
@@ -265,9 +271,10 @@ const SearchResults = ({ ui }: SearchResultsProps) => {
 
   // enabled song providers offered for this query: those whose maxLibraryResults is null
   // (always) or at least the number of local matches (none while filtering by starred
-  // songs, which are local by definition)
+  // songs, which are local by definition, or by language, which providers don't report)
+  const isLocalFilter = filterStarred || filterLanguage !== null
   const eligibleProviderIds = useMemo(
-    () => filterStarred
+    () => isLocalFilter
       ? []
       : providers.result.filter((id) => {
           const provider = providers.entities[id]
@@ -275,7 +282,7 @@ const SearchResults = ({ ui }: SearchResultsProps) => {
           if (!provider?.prefs.enabled || !song?.enabled) return false
           return song.maxLibraryResults === null || songsResult.length <= song.maxLibraryResults
         }),
-    [providers, songsResult.length, filterStarred],
+    [providers, songsResult.length, isLocalFilter],
   )
 
   const providerNames = useMemo(
@@ -320,8 +327,8 @@ const SearchResults = ({ ui }: SearchResultsProps) => {
     && providerSearchQuery === trimmedFilter
     && !isProviderSearchActive
 
-  // hidden (not cleared) while filtering by starred songs, so it returns when toggled off
-  const showOnlineSection = !filterStarred && (isProviderSearchActive || isProviderSearchDone
+  // hidden (not cleared) while filtering locally, so it returns when toggled off
+  const showOnlineSection = !isLocalFilter && (isProviderSearchActive || isProviderSearchDone
     || filteredProviderResults.length > 0 || providerErrors.length > 0)
   // once a search turns up results there's nothing to prompt for; the row only
   // persists to offer a retry when it came back empty
@@ -381,6 +388,7 @@ const SearchResults = ({ ui }: SearchResultsProps) => {
       rowComponent={RowComponent}
       rowProps={{
         filterStarred,
+        filterLanguage,
         highlight,
         songsResult,
         songs,

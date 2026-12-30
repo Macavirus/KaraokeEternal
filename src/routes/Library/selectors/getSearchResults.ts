@@ -2,6 +2,8 @@ import { ensureState } from 'redux-optimistic-ui'
 import { createSelector } from '@reduxjs/toolkit'
 import { Searcher } from 'fast-fuzzy'
 import { RootState } from 'store/store'
+import { LANGUAGE_UNSPECIFIED } from '../modules/library'
+import { compareLanguages } from './getLanguages'
 
 const THRESHOLD = 0.7
 
@@ -21,6 +23,8 @@ const getArtists = (state: RootState) => state.artists
 const getSongs = (state: RootState) => state.songs
 const getFilterStr = (state: RootState) => state.library.filterStr.trim().toLowerCase()
 const getFilterStarred = (state: RootState) => state.library.filterStarred
+const getFilterLanguage = (state: RootState) => state.library.filterLanguage
+const getSortByLanguage = (state: RootState) => state.library.sortByLanguage
 const getStarredSongs = (state: RootState) => ensureState(state.userStars).starredSongs
 
 const getSongSearcher = createSelector(
@@ -90,8 +94,46 @@ const getSongsByView = createSelector(
       : rankedSongs,
 )
 
+const getSongsByLanguage = createSelector(
+  [getSongsByView, getSongs, getFilterLanguage],
+  (songsResult, songs, filterLanguage) =>
+    filterLanguage === null
+      ? songsResult
+      : songsResult.filter(songId => (songs.entities[songId]?.language ?? LANGUAGE_UNSPECIFIED) === filterLanguage),
+)
+
+// language A-Z with unspecified last; without a search query, then by artist
+// and title, otherwise each language keeps its search ranking
+const getSortedSongs = createSelector(
+  [getSongsByLanguage, getSongs, getArtists, getFilterStr, getSortByLanguage],
+  (songsResult, songs, artists, filterStr, sortByLanguage) => {
+    if (!sortByLanguage) return songsResult
+
+    const language = (songId: number) => songs.entities[songId]?.language || null
+    const artist = (songId: number) => artists.entities[songs.entities[songId]?.artistId]?.name ?? ''
+
+    return [...songsResult].sort((a, b) => {
+      const langA = language(a)
+      const langB = language(b)
+
+      if (langA !== langB) {
+        if (langA === null) return 1
+        if (langB === null) return -1
+
+        const cmp = compareLanguages(langA, langB)
+        if (cmp !== 0) return cmp
+      }
+
+      if (filterStr) return 0
+
+      return artist(a).localeCompare(artist(b))
+        || (songs.entities[a]?.title ?? '').localeCompare(songs.entities[b]?.title ?? '')
+    })
+  },
+)
+
 const getSearchResults = createSelector(
-  [getSongsByView],
+  [getSortedSongs],
   songsResult => ({ songsResult }),
 )
 

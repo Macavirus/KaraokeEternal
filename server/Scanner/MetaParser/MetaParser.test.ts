@@ -88,6 +88,45 @@ describe('MetaParser', () => {
     })
   })
 
+  describe('language', () => {
+    const ctx = { name: 'Artiest - Lied', dir: '/media/Nederlands', dirSep: '/', meta: {} }
+
+    it('is omitted by the default parser', () => {
+      expect(parser(ctx)).not.toHaveProperty('language')
+    })
+
+    it('takes a literal folder language, trimmed', () => {
+      expect(MetaParser({ language: ' Nederlands ' })(ctx)).toMatchObject({
+        artist: 'Artiest',
+        title: 'Lied',
+        language: 'Nederlands',
+      })
+    })
+
+    it('can be derived from the containing folder name', () => {
+      const p = MetaParser({ language: { $eval: 'split(dir, dirSep)[-1]' } })
+      expect(p(ctx).language).toBe('Nederlands')
+      expect(p({ ...ctx, dir: 'C:\\Karaoke\\Español', dirSep: '\\' }).language).toBe('Español')
+    })
+
+    it('can come from metadata tags, if present', () => {
+      const p = MetaParser({ language: { $if: '"language" in meta', then: { $eval: 'meta.language' }, else: '' } })
+      expect(p({ ...ctx, meta: { language: 'Deutsch' } }).language).toBe('Deutsch')
+      expect(p(ctx)).not.toHaveProperty('language')
+    })
+
+    it('is unspecified for empty or non-string results', () => {
+      expect(MetaParser({ language: '  ' })(ctx)).not.toHaveProperty('language')
+      expect(MetaParser({ language: { $eval: '42' } })(ctx)).not.toHaveProperty('language')
+    })
+
+    it('does not change parsed artist/title', () => {
+      const { language, ...rest } = MetaParser({ language: 'Nederlands' })(ctx)
+      expect(language).toBe('Nederlands')
+      expect(rest).toEqual(parser(ctx))
+    })
+  })
+
   // Individual test for debugging purposes
   testCases.forEach((filename) => {
     it(`should parse: ${filename}`, () => {

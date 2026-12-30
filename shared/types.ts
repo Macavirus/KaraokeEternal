@@ -10,6 +10,7 @@ export interface Song {
   songId: number
   title: string
   numMedia: number
+  language: string | null
 }
 
 export interface ParsedSongMeta {
@@ -17,6 +18,7 @@ export interface ParsedSongMeta {
   artistNorm: string
   title: string
   titleNorm: string
+  language?: string | null
 }
 
 export interface QueueItem {
@@ -212,6 +214,7 @@ export interface Media {
   path: string
   relPath: string
   duration: number
+  language: string | null
 }
 
 export interface Prefs {

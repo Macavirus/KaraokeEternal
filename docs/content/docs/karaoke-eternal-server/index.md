@@ -515,6 +515,7 @@ If changing the parser's default configuration doesn't yield the desired results
 - `artistNorm` (string) normalized version of the artist's name; used for matching and sorting (normalized from your `artist` if not set)
 - `title` (string) song's title as it will be shown in the library
 - `titleNorm` (string) normalized version of the song's title; used for matching and sorting (normalized from your `title` if not set)
+- `language` (string) song's language, shown in the library and used for its language filter and sort (see [Languages](#languages)); the built-in parser never sets this
 
 For each media file encountered, Karaoke Eternal makes a "context" available to your field template(s). This context includes the fields above (that is, the results from the built-in parser) in addition to:
 
@@ -564,6 +565,52 @@ Field templates are defined using [JSON-e syntax](https://json-e.js.org). In add
   <p><strong>Tip: </strong>Setting the media scanner log or console level to "debug" (see below) can be helpful in troubleshooting your field templates.
 </p>
 </aside>
+
+### Languages
+
+For a library in multiple languages, the recommended convention is one top-level folder per language, each with a `_kes.v2.json` that names it:
+
+{{< highlight text >}}
+/mnt/karaoke/
+  English/
+    _kes.v2.json      { language: 'English' }
+    Artist - Title.mp4
+  Nederlands/
+    _kes.v2.json      { language: 'Nederlands' }
+    Artiest - Titel.mp4
+    Artiest - Titel.mp3
+    Artiest - Titel.cdg
+{{< /highlight >}}
+
+Every file scanned under the folder (MP4 and MP3+G alike) gets that language. Use the name you want singers to see, spelled the same way in every folder: languages are matched exactly, so `Nederlands` and `Dutch` would be listed separately.
+
+A few things to keep in mind:
+
+- A subfolder with its own `_kes.v2.json` replaces the parent's config entirely, so repeat the `language` there (along with any other settings).
+- Instead of a fixed value, a template can derive the language, for example from the containing folder's name or from a tag:
+
+{{< highlight js >}}
+// use the name of the folder containing each file
+{
+  language: { $eval: 'split(dir, dirSep)[-1]' },
+}
+{{< /highlight >}}
+
+{{< highlight js >}}
+// use the file's language tag, if it has one
+{
+  language: {
+    $if: '"language" in meta',
+    then: { $eval: 'meta.language' },
+    else: '',
+  },
+}
+{{< /highlight >}}
+
+- Files without a language (no `language` field, or one that evaluates to an empty or non-string value) still appear in the library as **Unspecified**.
+- Adding, changing or removing a `_kes.v2.json` triggers a full rescan of that media folder on its next scan. Languages are updated in place, so stars, queued songs and preferred media are kept. When a song has media in several folders, its language comes from its preferred media if that has one, otherwise from the first tagged media in Media Folder priority order.
+
+Once any song has a language, the library shows a language filter and a sort option below the search box. They combine with search text and the starred filter.
 
 ## CLI & ENV
 

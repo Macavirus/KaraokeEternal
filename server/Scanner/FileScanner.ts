@@ -122,6 +122,7 @@ class FileScanner {
       duration: Math.round(data.format.duration),
       rgTrackGain: data.common.replaygain_track_gain ? data.common.replaygain_track_gain.dB : null,
       rgTrackPeak: data.common.replaygain_track_peak ? data.common.replaygain_track_peak.ratio : null,
+      language: parsed.language || null,
     }
 
     if (row) {

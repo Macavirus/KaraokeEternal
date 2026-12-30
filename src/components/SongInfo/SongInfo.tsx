@@ -25,6 +25,9 @@ const SongInfo = () => {
         <span className={styles.label}>Duration: </span>
         {formatDuration(item.duration)}
         <br />
+        <span className={styles.label}>Language: </span>
+        {item.language || <i>Unspecified</i>}
+        <br />
         <span className={styles.label}>Media ID: </span>
         {mediaId}
         <br />
