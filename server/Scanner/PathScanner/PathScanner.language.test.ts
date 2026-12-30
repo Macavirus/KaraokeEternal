@@ -6,9 +6,10 @@ import { DatabaseWrapper, close, db, open } from '../../lib/Database.js'
 import * as t from '../../../shared/actionTypes.js'
 
 // empty files stand in for media; only the duration matters here
-vi.mock('music-metadata', () => ({
-  parseBuffer: async () => ({ format: { duration: 180 }, common: {} }),
-}))
+vi.mock('music-metadata', () => {
+  const parse = async () => ({ format: { duration: 180 }, common: {} })
+  return { parseBuffer: parse, parseFile: parse }
+})
 
 // route the scanner's IPC requests straight to the server-side handlers
 vi.mock('../../lib/IPCBridge.js', () => ({
