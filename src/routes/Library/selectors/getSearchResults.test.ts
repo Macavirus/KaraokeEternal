@@ -1,6 +1,8 @@
 import { describe, it, expect } from 'vitest'
 import getSearchResults from './getSearchResults'
 import getLanguages from './getLanguages'
+import getVisibleArtists from './getVisibleArtists'
+import getAlphaPickerMap from './getAlphaPickerMap'
 
 interface Fixture {
   artists: { artistId: number, name: string, songIds: number[] }[]
@@ -221,6 +223,50 @@ describe('language filter and sort', () => {
 
   it('sorts a filtered language', () => {
     expect(results({ filterLanguage: 'Nederlands', sortByLanguage: true })).toEqual([41, 40])
+  })
+})
+
+describe('artist list under a language filter', () => {
+  const nl = { artistId: 4, name: 'Doe Maar', songIds: [40, 41] }
+  const abba = { artistId: 6, name: 'ABBA', songIds: [60, 61] }
+  const fixture: Fixture = {
+    artists: [abba, beatles, nl],
+    songs: [
+      ...songs.filter(s => s.artistId === 1).map(s => s.songId === 11 ? { ...s, language: 'English' } : s),
+      { songId: 40, artistId: 4, title: 'De Bom', language: 'Nederlands' },
+      { songId: 41, artistId: 4, title: 'Belle Hélène', language: 'Nederlands' },
+      { songId: 60, artistId: 6, title: 'Waterloo', language: 'English' },
+      { songId: 61, artistId: 6, title: 'Dancing Queen', language: 'English' },
+    ],
+  }
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any
+  const visible = (filterLanguage: string | null) => getVisibleArtists(buildState({ ...fixture, filterLanguage }) as any)
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any
+  const alpha = (filterLanguage: string | null) => getAlphaPickerMap(buildState({ ...fixture, filterLanguage }) as any)
+
+  it('is the full artist list with no language filter', () => {
+    const state = buildState(fixture)
+    // eslint-disable-next-line @typescript-eslint/no-explicit-any
+    expect(getVisibleArtists(state as any)).toBe(state.artists)
+  })
+
+  it('keeps only artists with songs in the language, holding just those songs', () => {
+    const { result, entities } = visible('English')
+    expect(result).toEqual([6, 1])
+    expect(entities[6].songIds).toEqual([60, 61])
+    expect(entities[1].songIds).toEqual([11])
+    expect(entities[1].name).toBe('The Beatles')
+  })
+
+  it('narrows to songs with no language', () => {
+    const { result, entities } = visible('')
+    expect(result).toEqual([1])
+    expect(entities[1].songIds).toEqual([10, 12])
+  })
+
+  it('points the alpha picker at the filtered rows', () => {
+    expect(alpha(null)).toMatchObject({ A: 0, T: 1 })
+    expect(alpha('Nederlands')).toEqual({ '#': 0, 'D': 0 })
   })
 })
 
