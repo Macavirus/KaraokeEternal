@@ -1,5 +1,4 @@
-// The first character, in pinyin collation order, of each initial that pinyin uses
-// (there are no I, U or V syllables); a name belongs to the last one it sorts after
+// each pinyin initial's first character in pinyin collation order (no I, U or V syllables)
 const PINYIN_BOUNDS = [...'阿丷嚓咑妸发旮嗨丌咔垃呣拏喔妑七呥仨他屲夕丫帀']
 const PINYIN_LETTERS = 'ABCDEFGHJKLMNOPQRSTWXYZ'
 
@@ -21,7 +20,6 @@ export const getPinyinCollator = (): Intl.Collator | null => {
 
 export const isHan = (name: string) => /^\p{Script=Han}/u.test(name)
 
-// the A-Z letter a Han name is filed under, by its pinyin initial
 export const pinyinLetter = (name: string): string | null => {
   const col = getPinyinCollator()
   if (!col) return null
@@ -35,6 +33,6 @@ export const pinyinLetter = (name: string): string | null => {
   return letter
 }
 
-// the letter a name is filed under in the A-Z picker
+// accents and punctuation folded away, matching the server's sort
 export const indexLetter = (name: string): string =>
-  (isHan(name) && pinyinLetter(name)) || name.charAt(0).toUpperCase()
+  (isHan(name) && pinyinLetter(name)) || name.normalize('NFKD').replace(/[^\p{L}\p{N}]/gu, '').charAt(0).toUpperCase()

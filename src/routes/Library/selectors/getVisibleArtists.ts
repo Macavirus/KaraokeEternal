@@ -7,8 +7,6 @@ import type { ArtistsState } from '../modules/artists'
 const getSongs = (state: RootState) => state.songs
 const getFilterLanguage = (state: RootState) => state.library.filterLanguage
 
-// artists for the artist list; with a language filter, only those with songs in
-// that language, each holding just those songs
 const getVisibleArtists = createSelector(
   [getSortedArtists, getSongs, getFilterLanguage],
   (artists, songs, filterLanguage): ArtistsState => {

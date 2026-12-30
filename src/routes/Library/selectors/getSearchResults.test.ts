@@ -289,6 +289,17 @@ describe('Chinese artists in the A-Z index', () => {
     expect(getAlphaPickerMap(state as any)).toEqual({ '#': 0, 'A': 0, 'B': 1, 'C': 3, 'L': 5, 'Z': 6 })
   })
 
+  it('reads accented initials as the server sorts them', () => {
+    // server order is by name with accents and punctuation removed
+    const mixed = ['ABBA', 'Édith Piaf', 'Queen', 'Zola', '張學友'].map((name, i) => ({ artistId: i + 1, name, songIds: [] as number[] }))
+    const mixedState = buildState({ artists: mixed, songs: [] })
+    // eslint-disable-next-line @typescript-eslint/no-explicit-any
+    const s = getSortedArtists(mixedState as any)
+    expect(s.result.map(id => s.entities[id].name)).toEqual(['ABBA', 'Édith Piaf', 'Queen', 'Zola', '張學友'])
+    // eslint-disable-next-line @typescript-eslint/no-explicit-any
+    expect(getAlphaPickerMap(mixedState as any)).toEqual({ '#': 0, 'A': 0, 'E': 1, 'Q': 2, 'Z': 3 })
+  })
+
   it('leaves a library without Han names as the server ordered it', () => {
     const latin = buildState({ artists: artists.slice(0, 5), songs: [] })
     // eslint-disable-next-line @typescript-eslint/no-explicit-any

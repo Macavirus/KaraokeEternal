@@ -19,6 +19,8 @@ describe('indexLetter', () => {
     expect(indexLetter('BEYOND')).toBe('B')
     expect(indexLetter('abba')).toBe('A')
     expect(indexLetter('10cc')).toBe('1')
+    expect(indexLetter('Édith Piaf')).toBe('E')
+    expect(indexLetter('\'Til Tuesday')).toBe('T')
     expect(indexLetter('張學友')).toBe('Z')
   })
 })
