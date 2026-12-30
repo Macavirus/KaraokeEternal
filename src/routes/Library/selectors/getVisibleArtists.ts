@@ -1,16 +1,16 @@
 import { createSelector } from '@reduxjs/toolkit'
 import { RootState } from 'store/store'
 import { LANGUAGE_UNSPECIFIED } from '../modules/library'
+import getSortedArtists from './getSortedArtists'
 import type { ArtistsState } from '../modules/artists'
 
-const getArtists = (state: RootState) => state.artists
 const getSongs = (state: RootState) => state.songs
 const getFilterLanguage = (state: RootState) => state.library.filterLanguage
 
 // artists for the artist list; with a language filter, only those with songs in
 // that language, each holding just those songs
 const getVisibleArtists = createSelector(
-  [getArtists, getSongs, getFilterLanguage],
+  [getSortedArtists, getSongs, getFilterLanguage],
   (artists, songs, filterLanguage): ArtistsState => {
     if (filterLanguage === null) return artists
 

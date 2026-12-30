@@ -610,7 +610,7 @@ A few things to keep in mind:
 - Files without a language (no `language` field, or one that evaluates to an empty or non-string value) still appear in the library as **Unspecified**.
 - Adding, changing or removing a `_kes.v2.json` triggers a full rescan of that media folder on its next scan. Languages are updated in place, so stars, queued songs and preferred media are kept. When a song has media in several folders, its language comes from its preferred media if that has one, otherwise from the first tagged media in Media Folder priority order.
 
-Once any song has a language, the library shows a language filter and a sort option below the search box. Picking only a language keeps the artist list, narrowed to artists with songs in that language and showing just those songs. Both combine with search text and the starred filter.
+Once any song has a language, the library shows a language filter and a sort option below the search box. Picking only a language keeps the artist list, narrowed to artists with songs in that language and showing just those songs. Both combine with search text and the starred filter. Artists with Chinese names are filed in the A-Z picker under the pinyin initial of their name (張學友 under Z), when the browser supports pinyin sorting.
 
 ## CLI & ENV
 

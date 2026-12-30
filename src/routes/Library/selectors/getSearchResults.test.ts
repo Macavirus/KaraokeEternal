@@ -3,6 +3,7 @@ import getSearchResults from './getSearchResults'
 import getLanguages from './getLanguages'
 import getVisibleArtists from './getVisibleArtists'
 import getAlphaPickerMap from './getAlphaPickerMap'
+import getSortedArtists from './getSortedArtists'
 
 interface Fixture {
   artists: { artistId: number, name: string, songIds: number[] }[]
@@ -267,6 +268,31 @@ describe('artist list under a language filter', () => {
   it('points the alpha picker at the filtered rows', () => {
     expect(alpha(null)).toMatchObject({ A: 0, T: 1 })
     expect(alpha('Nederlands')).toEqual({ '#': 0, 'D': 0 })
+  })
+})
+
+describe('Chinese artists in the A-Z index', () => {
+  // server order: by code point, so every Han name comes after Z
+  const names = ['ABBA', 'BEYOND', 'Bee Gees', 'Coldplay', 'Zola', '張學友', '陳百強', '黎明']
+  const artists = names.map((name, i) => ({ artistId: i + 1, name, songIds: [] as number[] }))
+  const state = buildState({ artists, songs: [] })
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any
+  const sorted = getSortedArtists(state as any)
+  const sortedNames = sorted.result.map(id => sorted.entities[id].name)
+
+  it('files each Han name after the other artists with its pinyin initial', () => {
+    expect(sortedNames).toEqual(['ABBA', 'BEYOND', 'Bee Gees', 'Coldplay', '陳百強', '黎明', 'Zola', '張學友'])
+  })
+
+  it('points the alpha picker letters at them', () => {
+    // eslint-disable-next-line @typescript-eslint/no-explicit-any
+    expect(getAlphaPickerMap(state as any)).toEqual({ '#': 0, 'A': 0, 'B': 1, 'C': 3, 'L': 5, 'Z': 6 })
+  })
+
+  it('leaves a library without Han names as the server ordered it', () => {
+    const latin = buildState({ artists: artists.slice(0, 5), songs: [] })
+    // eslint-disable-next-line @typescript-eslint/no-explicit-any
+    expect(getSortedArtists(latin as any)).toBe(latin.artists)
   })
 })
 
