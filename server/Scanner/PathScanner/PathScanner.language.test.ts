@@ -151,7 +151,6 @@ describe('language scanning on a database upgraded from 007', () => {
     expect(stats).toMatchObject({ new: 1, updated: 1, removed: 0 })
     expect(mediaRow('Nederlands/Artiest - Lied.mp4')).toEqual({ mediaId: ids.mediaId, songId: ids.songId, language: 'Nederlands' })
     expect(librarySong(ids.songId)).toMatchObject({ title: 'Lied', language: 'Nederlands' })
-    expect(Library.getSong(ids.songId)[ids.songId].language).toBe('Nederlands')
   })
 
   it('leaves untagged media unspecified, including MP3+G', () => {
@@ -202,13 +201,13 @@ describe('language scanning on a database upgraded from 007', () => {
 
     const song = () => {
       Library.cache.version = null
-      return [Library.get().songs!.entities[songId].language, Library.getSong(songId)[songId].language]
+      return Library.get().songs!.entities[songId].language
     }
 
-    expect(song()).toEqual(['Deutsch', 'Deutsch'])
+    expect(song()).toBe('Deutsch')
 
     Media.setPreferred(preferred, true)
-    expect(song()).toEqual(['Français', 'Français'])
+    expect(song()).toBe('Français')
     Media.setPreferred(preferred, false)
   })
 

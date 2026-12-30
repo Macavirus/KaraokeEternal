@@ -14,7 +14,6 @@ export const SONG_STARRED = 'library/SONG_STARRED'
 export const SONG_UNSTARRED = 'library/SONG_UNSTARRED'
 export const STAR_COUNTS_PUSH = 'library/STAR_COUNTS_PUSH'
 export const LIBRARY_PUSH = 'library/PUSH'
-export const LIBRARY_PUSH_SONG = 'library/PUSH_SONG'
 
 // Media
 export const MEDIA_PITCH_SET = 'server/MEDIA_PITCH_SET'
