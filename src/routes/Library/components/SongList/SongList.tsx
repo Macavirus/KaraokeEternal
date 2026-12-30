@@ -6,7 +6,6 @@ import { queueSong } from 'routes/Queue/modules/queue'
 import { showSongInfo } from 'store/modules/songInfo'
 import { toggleSongStarred } from 'store/modules/userStars'
 import getSongsStatus from '../../selectors/getSongsStatus'
-import getLanguages from '../../selectors/getLanguages'
 
 interface SongListProps {
   highlight?: RegExp | null
@@ -22,7 +21,6 @@ const SongList = (props: SongListProps) => {
   const starredSongCounts = useAppSelector(state => state.starCounts.songs)
   const isAdmin = useAppSelector(state => state.user.isAdmin)
   const { played, upcoming, current } = useAppSelector(getSongsStatus)
-  const showLanguage = useAppSelector(getLanguages).languages.length > 0
 
   const starredSet = useMemo(() => new Set(starredSongs), [starredSongs])
 
@@ -36,7 +34,6 @@ const SongList = (props: SongListProps) => {
       {...songs[songId]}
       artist={props.showArtist ? artists[songs[songId].artistId].name : ''}
       highlight={props.highlight}
-      showLanguage={showLanguage}
       isPlayed={played.has(songId)}
       isUpcoming={upcoming.has(songId) || current === songId}
       isStarred={starredSet.has(songId)}

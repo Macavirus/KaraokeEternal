@@ -3,6 +3,7 @@ import os from 'node:os'
 import path from 'node:path'
 import { afterAll, beforeAll, describe, expect, it, vi } from 'vitest'
 import { DatabaseWrapper, close, db, open } from '../../lib/Database.js'
+import * as t from '../../../shared/actionTypes.js'
 
 // empty files stand in for media; only the duration matters here
 vi.mock('music-metadata', () => ({
@@ -14,7 +15,6 @@ vi.mock('../../lib/IPCBridge.js', () => ({
   default: {
     send: () => {},
     req: async ({ type, payload }: { type: string, payload: never }) => {
-      const t = await import('../../../shared/actionTypes.js')
       const { pathId, data } = payload as { pathId: number, data: object }
 
       switch (type) {
@@ -34,7 +34,6 @@ const { default: Library } = await import('../../Library/Library.js')
 const { default: Prefs } = await import('../../Prefs/Prefs.js')
 const { default: Media } = await import('../../Media/Media.js')
 const { default: mediaRouter } = await import('../../Media/router.js')
-const { LIBRARY_PUSH } = await import('../../../shared/actionTypes.js')
 
 const schemasDir = path.resolve(import.meta.dirname, '../../lib/schemas')
 
@@ -188,9 +187,9 @@ describe('language scanning on a database upgraded from 007', () => {
     expect(db.get('SELECT songId FROM queue WHERE queueId = ?', [ids.queueId])).toEqual({ songId: ids.songId })
   })
 
-  it('takes a song\'s language from its preferred media, then the first tagged media by path priority', async () => {
-    const insert = (q: string, p: unknown[] = []) => Number(db.run(q, p).lastID)
+  const insert = (q: string, p: unknown[] = []) => Number(db.run(q, p).lastID)
 
+  it('takes a song\'s language from its preferred media, then the first tagged media by path priority', async () => {
     const artistId = insert('INSERT INTO artists (name, nameNorm) VALUES (\'Multi\', \'Multi\')')
     const songId = insert('INSERT INTO songs (artistId, title, titleNorm) VALUES (?, \'Track\', \'Track\')', [artistId])
     const hi = insert('INSERT INTO paths (path, priority) VALUES (\'/hi\', -2)')
@@ -212,7 +211,6 @@ describe('language scanning on a database upgraded from 007', () => {
   })
 
   it('pushes a fresh library when preferred media changes the language', async () => {
-    const insert = (q: string, p: unknown[] = []) => Number(db.run(q, p).lastID)
     const artistId = insert('INSERT INTO artists (name, nameNorm) VALUES (\'Pref\', \'Pref\')')
     const songId = insert('INSERT INTO songs (artistId, title, titleNorm) VALUES (?, \'Only\', \'Only\')', [artistId])
     Media.add({ songId, pathId, relPath: 'de.mp4', duration: 1, language: 'Deutsch' })
@@ -232,7 +230,7 @@ describe('language scanning on a database upgraded from 007', () => {
     await mediaRouter.routes()(ctx as never, async () => {})
 
     expect(ctx.status).toBe(200)
-    const push = emitted.find(a => a.type === LIBRARY_PUSH)
+    const push = emitted.find(a => a.type === t.LIBRARY_PUSH)
     expect(push?.payload.songs!.entities[songId].language).toBe('Français')
     expect(Library.get().songs!.entities[songId].language).toBe('Français')
   })

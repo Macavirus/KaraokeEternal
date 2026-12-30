@@ -45,7 +45,7 @@ Upgrading an existing 2.1.0 database: on first start the app applies migration `
 
 ## Getting the image digest
 
-Push a tag such as `v2.1.0-lang.1`. The **Image** workflow (`.github/workflows/image.yml`) runs typecheck, lint and tests, then builds `linux/amd64` + `linux/arm64` and pushes `ghcr.io/<owner>/karaoke-eternal:<tag>`. Get the digest from any of these:
+Push a tag such as `v2.1.0-lang.1`. The **Image** workflow (`.github/workflows/image.yml`) runs typecheck, lint and tests, then builds `linux/amd64` (the architecture of the pinned base image, and the only one TrueNAS SCALE runs on) and pushes `ghcr.io/<owner>/karaoke-eternal:<tag>`. Get the digest from any of these:
 
 - **Workflow run summary**: the *Pushed image* section shows `ghcr.io/<owner>/karaoke-eternal@sha256:...`.
 - **CLI** (any machine with one of these tools):
@@ -58,7 +58,7 @@ Push a tag such as `v2.1.0-lang.1`. The **Image** workflow (`.github/workflows/i
 
 - **GitHub**: the package page (*Packages > karaoke-eternal*) lists each tag's digest.
 
-Pin the multi-arch **index** digest these return, not a per-platform manifest digest, and keep the tag next to it for readability:
+Pin the digest these return for the tag, and keep the tag next to it for readability:
 
 ```yaml
 image: ghcr.io/<owner>/karaoke-eternal:v2.1.0-lang.1@sha256:<digest>
