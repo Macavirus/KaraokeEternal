@@ -17,6 +17,7 @@ import {
 } from '../../modules/library'
 import getSearchResults from '../../selectors/getSearchResults'
 import getSongsStatus from '../../selectors/getSongsStatus'
+import getLanguages from '../../selectors/getLanguages'
 import buildHighlightPattern from '../Highlight/buildHighlightPattern'
 import Button from 'components/Button/Button'
 import Icon from 'components/Icon/Icon'
@@ -41,6 +42,7 @@ interface CustomRowProps {
   highlight: RegExp | null
   filterStarred: boolean
   filterLanguage: string | null
+  showLanguage: boolean
   songsResult: number[]
   songs: Record<number, Song>
   artists: Record<number, Artist>
@@ -75,6 +77,7 @@ const RowComponent = ({
   highlight,
   filterStarred,
   filterLanguage,
+  showLanguage,
   songsResult,
   songs,
   artists,
@@ -128,6 +131,7 @@ const RowComponent = ({
           {...song}
           artist={artists[song.artistId]?.name ?? ''}
           highlight={highlight}
+          showLanguage={showLanguage}
           isPlayed={played.has(songId)}
           isUpcoming={upcoming.has(songId) || currentSongId === songId}
           isStarred={starredSongs.includes(songId)}
@@ -246,6 +250,7 @@ const SearchResults = ({ ui }: SearchResultsProps) => {
   const starredSongCounts = useAppSelector(state => state.starCounts.songs)
   const isAdmin = useAppSelector(state => state.user.isAdmin)
   const { played, upcoming, current } = useAppSelector(getSongsStatus)
+  const showLanguage = useAppSelector(getLanguages).languages.length > 0
   const scrollOffset = useAppSelector(state => state.library.searchScrollOffset)
   const user = useAppSelector(state => state.user)
   const providers = useAppSelector(state => state.prefs.providers)
@@ -271,7 +276,8 @@ const SearchResults = ({ ui }: SearchResultsProps) => {
 
   // enabled song providers offered for this query: those whose maxLibraryResults is null
   // (always) or at least the number of local matches (none while filtering by starred
-  // songs, which are local by definition, or by language, which providers don't report)
+  // songs, which are local by definition)
+  // providers don't report a language
   const isLocalFilter = filterStarred || filterLanguage !== null
   const eligibleProviderIds = useMemo(
     () => isLocalFilter
@@ -389,6 +395,7 @@ const SearchResults = ({ ui }: SearchResultsProps) => {
       rowProps={{
         filterStarred,
         filterLanguage,
+        showLanguage,
         highlight,
         songsResult,
         songs,

@@ -81,15 +81,12 @@ const MetaParser = (userCfg = {}) => {
       throw new Error('could not determine artist or title')
     }
 
-    const language = typeof ctx.language === 'string' ? ctx.language.trim() : ''
-
     return {
       artist: ctx.artist,
       artistNorm: ctx.artistNorm ?? ctx.artist,
       title: ctx.title,
       titleNorm: ctx.titleNorm ?? ctx.title,
-      // only template-supplied; anything but a non-empty string means unspecified
-      ...(language && { language }),
+      ...(typeof ctx.language === 'string' && ctx.language && { language: ctx.language }),
     }
   }
 }

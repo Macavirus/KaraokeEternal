@@ -5,9 +5,6 @@ export const compareLanguages = (a: string, b: string) => a.localeCompare(b, und
 
 const getSongs = (state: RootState) => state.songs
 
-/**
- * Languages present in the library, A-Z, with song counts
- */
 const getLanguages = createSelector(
   [getSongs],
   (songs) => {

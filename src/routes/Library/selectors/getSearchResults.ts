@@ -102,8 +102,7 @@ const getSongsByLanguage = createSelector(
       : songsResult.filter(songId => (songs.entities[songId]?.language ?? LANGUAGE_UNSPECIFIED) === filterLanguage),
 )
 
-// language A-Z with unspecified last; without a search query, then by artist
-// and title, otherwise each language keeps its search ranking
+// unspecified last; a search query's ranking wins over artist/title within a language
 const getSortedSongs = createSelector(
   [getSongsByLanguage, getSongs, getArtists, getFilterStr, getSortByLanguage],
   (songsResult, songs, artists, filterStr, sortByLanguage) => {

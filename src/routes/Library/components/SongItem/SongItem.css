@@ -94,6 +94,11 @@
   color: var(--color-gray-7);
   background-color: hsl(var(--hue-blue), 30%, 14%);
   font-size: 12px;
+
+  &.unspecified {
+    font-style: italic;
+    color: var(--color-gray-5);
+  }
 }
 
 /* Buttons */

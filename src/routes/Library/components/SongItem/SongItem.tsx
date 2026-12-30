@@ -18,6 +18,7 @@ interface SongItemProps {
   title: string
   duration: number
   language?: string | null
+  showLanguage?: boolean
   onSongQueue(songId: number): void
   onSongStarClick(songId: number): void
   onSongInfo(songId: number): void
@@ -36,6 +37,7 @@ const SongItem = ({
   title,
   duration,
   language,
+  showLanguage,
   onSongQueue,
   onSongStarClick,
   onSongInfo,
@@ -116,9 +118,9 @@ const SongItem = ({
             </div>
           )}
         </div>
-        {language && (
-          <div className={styles.language} title={`Language: ${language}`}>
-            {language}
+        {showLanguage && (
+          <div className={clsx(styles.language, !language && styles.unspecified)} title={`Language: ${language || 'Unspecified'}`}>
+            {language || 'Unspecified'}
           </div>
         )}
       </div>

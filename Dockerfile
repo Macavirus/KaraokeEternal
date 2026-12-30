@@ -1,5 +1,3 @@
-# Builds this fork on top of the official 2.1.0 image, replacing only the
-# compiled app; Node, runtime deps, entrypoint and cmd stay the official ones.
 ARG BASE_IMAGE=docker.io/radrootllc/karaoke-eternal:2.1.0@sha256:9d108cda75f96bbbd8036176f95ffa8738a99452e89812d70904d809801226b6
 
 # output is plain JS/CSS, so build once on the native platform

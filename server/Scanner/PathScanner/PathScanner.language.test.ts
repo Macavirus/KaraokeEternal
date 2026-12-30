@@ -14,9 +14,6 @@ vi.mock('../../lib/IPCBridge.js', () => ({
   default: {
     send: () => {},
     req: async ({ type, payload }: { type: string, payload: never }) => {
-      const { default: Library } = await import('../../Library/Library.js')
-      const { default: Media } = await import('../../Media/Media.js')
-      const { default: Prefs } = await import('../../Prefs/Prefs.js')
       const t = await import('../../../shared/actionTypes.js')
       const { pathId, data } = payload as { pathId: number, data: object }
 
@@ -35,6 +32,9 @@ vi.mock('../../lib/IPCBridge.js', () => ({
 const { default: PathScanner } = await import('./PathScanner.js')
 const { default: Library } = await import('../../Library/Library.js')
 const { default: Prefs } = await import('../../Prefs/Prefs.js')
+const { default: Media } = await import('../../Media/Media.js')
+const { default: mediaRouter } = await import('../../Media/router.js')
+const { LIBRARY_PUSH } = await import('../../../shared/actionTypes.js')
 
 const schemasDir = path.resolve(import.meta.dirname, '../../lib/schemas')
 
@@ -98,8 +98,7 @@ describe('language scanning on a database upgraded from 007', () => {
       if (parseInt(f, 10) <= 7) fs.copyFileSync(path.join(schemasDir, f), path.join(oldSchemas, f))
     }
 
-    // the language field is already in place, but 2.1.0 ignored it and
-    // remembered the config's fingerprint
+    // 2.1.0 ignored the field but stored the config's fingerprint
     writeConfig('Nederlands', { language: 'Nederlands' })
     const mp4 = touch('Nederlands/Artiest - Lied.mp4')
     const mp4Mtime = Math.floor(fs.statSync(mp4).mtimeMs / 1000)
@@ -191,7 +190,6 @@ describe('language scanning on a database upgraded from 007', () => {
   })
 
   it('takes a song\'s language from its preferred media, then the first tagged media by path priority', async () => {
-    const { default: Media } = await import('../../Media/Media.js')
     const insert = (q: string, p: unknown[] = []) => Number(db.run(q, p).lastID)
 
     const artistId = insert('INSERT INTO artists (name, nameNorm) VALUES (\'Multi\', \'Multi\')')
@@ -211,5 +209,32 @@ describe('language scanning on a database upgraded from 007', () => {
 
     Media.setPreferred(preferred, true)
     expect(song()).toEqual(['Français', 'Français'])
+    Media.setPreferred(preferred, false)
+  })
+
+  it('pushes a fresh library when preferred media changes the language', async () => {
+    const insert = (q: string, p: unknown[] = []) => Number(db.run(q, p).lastID)
+    const artistId = insert('INSERT INTO artists (name, nameNorm) VALUES (\'Pref\', \'Pref\')')
+    const songId = insert('INSERT INTO songs (artistId, title, titleNorm) VALUES (?, \'Only\', \'Only\')', [artistId])
+    Media.add({ songId, pathId, relPath: 'de.mp4', duration: 1, language: 'Deutsch' })
+    const fr = Media.add({ songId, pathId, relPath: 'fr.mp4', duration: 1, language: 'Français' })
+
+    // warm cache, as a running server would have
+    Library.cache.version = null
+    expect(Library.get().songs!.entities[songId].language).toBe('Deutsch')
+
+    const emitted: { type: string, payload: ReturnType<typeof Library.get> }[] = []
+    const io = {
+      sockets: { adapter: { rooms: new Map() } },
+      to: () => io,
+      emit: (_: string, action: typeof emitted[number]) => emitted.push(action),
+    }
+    const ctx = { method: 'PUT', path: `/api/media/${fr}/prefer`, request: { method: 'PUT' }, params: {}, user: { isAdmin: true }, io, status: 404 }
+    await mediaRouter.routes()(ctx as never, async () => {})
+
+    expect(ctx.status).toBe(200)
+    const push = emitted.find(a => a.type === LIBRARY_PUSH)
+    expect(push?.payload.songs!.entities[songId].language).toBe('Français')
+    expect(Library.get().songs!.entities[songId].language).toBe('Français')
   })
 })
