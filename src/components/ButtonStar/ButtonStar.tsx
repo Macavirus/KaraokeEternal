@@ -24,10 +24,10 @@ const ButtonStar = ({
     <Button
       onClick={onClick}
       className={clsx(styles.container, isStarred && styles.starred, className)}
-      aria-label='Star'
+      aria-label='Bookmark'
       aria-pressed={isStarred}
     >
-      <Icon icon='STAR_FULL' className={starAnimation.className} onAnimationEnd={starAnimation.onAnimationEnd} />
+      <Icon icon={isStarred ? 'BOOKMARK' : 'BOOKMARK_OUTLINE'} className={starAnimation.className} onAnimationEnd={starAnimation.onAnimationEnd} />
       <div className={styles.starCount}>
         {count || ''}
       </div>

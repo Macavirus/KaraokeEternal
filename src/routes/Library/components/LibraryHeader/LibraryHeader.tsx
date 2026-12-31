@@ -78,9 +78,9 @@ const LibraryHeader = () => {
         )}
         <Button
           className={clsx(styles.btnStar, filterStarred && styles.active)}
-          icon='STAR_FULL'
+          icon='BOOKMARK'
           onClick={() => dispatch(toggleFilterStarred())}
-          aria-label='Starred Only'
+          aria-label='Bookmarked Only'
           aria-pressed={filterStarred}
         />
       </div>
