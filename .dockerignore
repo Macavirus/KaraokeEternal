@@ -15,3 +15,5 @@ node_modules
 **/*.sqlite3*
 **/*.log
 **/*.tsbuildinfo
+mise.toml
+mise.local.toml

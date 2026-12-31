@@ -97,3 +97,5 @@ podman build --build-arg KE_VERSION=2.1.0-lang.dev -t localhost/karaoke-eternal-
 ```
 
 `docker build` works the same. The build runs `npm ci` and `npm run build` inside the pinned base image, so no local Node install is needed.
+
+With [mise](https://mise.jdx.dev), `mise run container:run` builds this checkout and (re)starts it on port 8424; `container:logs` and `container:stop` do what they say. Set your config folder and media mounts in a gitignored `mise.local.toml` (see the top of `mise.toml`).

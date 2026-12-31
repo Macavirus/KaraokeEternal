@@ -16,3 +16,4 @@ node_modules/
 .claude
 .playwright
 .playwright-cli
+mise.local.toml
