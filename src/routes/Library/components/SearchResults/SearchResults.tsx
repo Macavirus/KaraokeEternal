@@ -45,7 +45,6 @@ interface CustomRowProps {
   songs: Record<number, Song>
   artists: Record<number, Artist>
   starredSongs: number[]
-  starredSongCounts: Record<number, number>
   isAdmin: boolean
   userId: number | null
   played: Set<number>
@@ -79,7 +78,6 @@ const RowComponent = ({
   songs,
   artists,
   starredSongs,
-  starredSongCounts,
   isAdmin,
   userId,
   played,
@@ -132,7 +130,6 @@ const RowComponent = ({
           isUpcoming={upcoming.has(songId) || currentSongId === songId}
           isStarred={starredSongs.includes(songId)}
           isAdmin={isAdmin}
-          numStars={starredSongCounts[songId] || 0}
           onSongQueue={onSongQueue}
           onSongStarClick={onSongStar}
           onSongInfo={onSongInfo}
@@ -243,7 +240,6 @@ const SearchResults = ({ ui }: SearchResultsProps) => {
   const artists = useAppSelector(state => state.artists.entities)
   const songs = useAppSelector(state => state.songs.entities)
   const starredSongs = useAppSelector(state => ensureState(state.userStars).starredSongs)
-  const starredSongCounts = useAppSelector(state => state.starCounts.songs)
   const isAdmin = useAppSelector(state => state.user.isAdmin)
   const { played, upcoming, current } = useAppSelector(getSongsStatus)
   const scrollOffset = useAppSelector(state => state.library.searchScrollOffset)
@@ -395,7 +391,6 @@ const SearchResults = ({ ui }: SearchResultsProps) => {
         songs,
         artists,
         starredSongs,
-        starredSongCounts,
         isAdmin,
         userId: user.userId,
         played,

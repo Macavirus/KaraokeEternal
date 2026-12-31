@@ -25,7 +25,6 @@ interface SongItemProps {
   isStarred: boolean
   isUpcoming: boolean
   isAdmin: boolean
-  numStars: number
   numMedia: number
   highlight?: RegExp | null
 }
@@ -43,7 +42,6 @@ const SongItem = ({
   isStarred,
   isUpcoming,
   isAdmin,
-  numStars,
   numMedia,
   highlight,
 }: SongItemProps) => {
@@ -126,7 +124,6 @@ const SongItem = ({
           className={styles.btn}
           onClick={handleStarClick}
           isStarred={isStarred}
-          count={numStars}
         />
         <Button onClick={handleInfoClick} className={clsx(styles.btn, styles.info)} data-hide aria-label='Info'>
           <Icon icon='INFO_OUTLINE' />

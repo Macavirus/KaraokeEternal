@@ -18,7 +18,6 @@ const SongList = (props: SongListProps) => {
   const artists = useAppSelector(state => state.artists.entities)
   const songs = useAppSelector(state => state.songs.entities)
   const starredSongs = useAppSelector(state => ensureState(state.userStars).starredSongs)
-  const starredSongCounts = useAppSelector(state => state.starCounts.songs)
   const isAdmin = useAppSelector(state => state.user.isAdmin)
   const { played, upcoming, current } = useAppSelector(getSongsStatus)
 
@@ -38,7 +37,6 @@ const SongList = (props: SongListProps) => {
       isUpcoming={upcoming.has(songId) || current === songId}
       isStarred={starredSet.has(songId)}
       isAdmin={isAdmin}
-      numStars={starredSongCounts[songId] || 0}
       onSongQueue={handleSongQueue}
       onSongStarClick={handleSongStar}
       onSongInfo={handleSongInfo}
