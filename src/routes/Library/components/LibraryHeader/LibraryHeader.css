@@ -39,6 +39,24 @@
   }
 }
 
+.languageRow {
+  display: flex;
+  gap: var(--space-s);
+  padding: 0 var(--space-s) var(--space-s);
+}
+
+/* share the row; long language names truncate rather than overflow on phones */
+.languageSelect {
+  flex: 1 1 0;
+  min-width: 0;
+  max-width: 16rem;
+  text-overflow: ellipsis;
+
+  &.active {
+    background-color: var(--btn-active-bg-color);
+  }
+}
+
 .btnStar {
   margin-right: var(--space-s);
 

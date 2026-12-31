@@ -1,0 +1,46 @@
+# Local container tasks: `mise run container:run` builds this checkout and runs it.
+# Put your own paths in mise.local.toml (gitignored), e.g.
+#   [env]
+#   KE_CONFIG = "/path/to/config"
+#   KE_MEDIA = "/path/to/songs:/mnt/karaoke /other/songs:/mnt/other"
+
+[tools]
+# matches the 2.1.0 base image's node major
+node = "26"
+
+[env]
+KE_ENGINE = "podman"
+KE_IMAGE = "localhost/karaoke-eternal-lang:dev"
+KE_CONTAINER = "karaoke-eternal-lang"
+KE_PORT = "8424"
+KE_CONFIG = "{{env.HOME}}/.local/share/karaoke-eternal-dev"
+# space-separated host:container pairs, mounted read-only
+KE_MEDIA = ""
+
+[tasks."container:build"]
+description = "Build the image from this checkout"
+run = '"$KE_ENGINE" build --build-arg KE_VERSION="$(git describe --tags --always --dirty | sed "s/^v//")" -t "$KE_IMAGE" .'
+
+[tasks."container:run"]
+description = "Build, then (re)start the container on KE_PORT"
+depends = ["container:build"]
+shell = "bash -c"
+run = '''
+set -euo pipefail
+mkdir -p "$KE_CONFIG"
+mounts=()
+for m in $KE_MEDIA; do mounts+=(-v "$m:ro"); done
+"$KE_ENGINE" rm -f "$KE_CONTAINER" >/dev/null 2>&1 || true
+"$KE_ENGINE" run -d --name "$KE_CONTAINER" -p "$KE_PORT:8080" -e KES_CONSOLE_COLORS=false \
+  -v "$KE_CONFIG:/config" "${mounts[@]}" "$KE_IMAGE" \
+  -p 8080 --data /config --serverLogLevel 0 --scannerLogLevel 0
+echo "running $("$KE_ENGINE" exec "$KE_CONTAINER" karaoke-eternal-server --version) on http://localhost:$KE_PORT"
+'''
+
+[tasks."container:logs"]
+description = "Follow the container's logs"
+run = '"$KE_ENGINE" logs -f "$KE_CONTAINER"'
+
+[tasks."container:stop"]
+description = "Stop and remove the container (data in KE_CONFIG is kept)"
+run = '"$KE_ENGINE" rm -f "$KE_CONTAINER"'

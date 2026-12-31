@@ -8,14 +8,12 @@ import styles from './ButtonStar.css'
 interface ButtonStarProps {
   className?: string
   onClick: (e: React.MouseEvent) => void
-  count: number
   isStarred: boolean
 }
 
 const ButtonStar = ({
   className,
   onClick,
-  count,
   isStarred,
 }: ButtonStarProps) => {
   const starAnimation = useToggleAnimation(isStarred, styles.animateStar)
@@ -24,13 +22,10 @@ const ButtonStar = ({
     <Button
       onClick={onClick}
       className={clsx(styles.container, isStarred && styles.starred, className)}
-      aria-label='Star'
+      aria-label='Bookmark'
       aria-pressed={isStarred}
     >
-      <Icon icon='STAR_FULL' className={starAnimation.className} onAnimationEnd={starAnimation.onAnimationEnd} />
-      <div className={styles.starCount}>
-        {count || ''}
-      </div>
+      <Icon icon={isStarred ? 'BOOKMARK' : 'BOOKMARK_OUTLINE'} className={starAnimation.className} onAnimationEnd={starAnimation.onAnimationEnd} />
     </Button>
   )
 }

@@ -17,6 +17,7 @@ interface SongItemProps {
   artist?: string
   title: string
   duration: number
+  language?: string | null
   onSongQueue(songId: number): void
   onSongStarClick(songId: number): void
   onSongInfo(songId: number): void
@@ -24,7 +25,6 @@ interface SongItemProps {
   isStarred: boolean
   isUpcoming: boolean
   isAdmin: boolean
-  numStars: number
   numMedia: number
   highlight?: RegExp | null
 }
@@ -34,6 +34,7 @@ const SongItem = ({
   artist,
   title,
   duration,
+  language,
   onSongQueue,
   onSongStarClick,
   onSongInfo,
@@ -41,7 +42,6 @@ const SongItem = ({
   isStarred,
   isUpcoming,
   isAdmin,
-  numStars,
   numMedia,
   highlight,
 }: SongItemProps) => {
@@ -114,14 +114,16 @@ const SongItem = ({
             </div>
           )}
         </div>
+        <div className={clsx(styles.language, !language && styles.unspecified)} title={`Language: ${language || 'Unspecified'}`}>
+          {language || 'Unspecified'}
+        </div>
       </div>
 
-      <Buttons btnWidth={56} isExpanded={expanded}>
+      <Buttons isExpanded={expanded}>
         <ButtonStar
           className={styles.btn}
           onClick={handleStarClick}
           isStarred={isStarred}
-          count={numStars}
         />
         <Button onClick={handleInfoClick} className={clsx(styles.btn, styles.info)} data-hide aria-label='Info'>
           <Icon icon='INFO_OUTLINE' />

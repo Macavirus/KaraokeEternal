@@ -1,5 +1,7 @@
 .container {
   --song-item-btn-size: 48px;
+  /* each button's width including its margin (see Buttons.css) */
+  --btn-width: calc(var(--song-item-btn-size) + var(--space-s));
 
   display: flex;
   align-items: center;
@@ -81,6 +83,26 @@
   margin-top: var(--space-xs);
 }
 
+/* pushed right so titles keep their alignment; capped so the title keeps most of the row */
+.language {
+  margin-left: auto;
+  margin-right: var(--space-s);
+  flex-shrink: 0;
+  max-width: 30%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  padding: 2px var(--space-s);
+  border-radius: var(--border-radius);
+  color: var(--color-gray-7);
+  background-color: hsl(var(--hue-blue), 30%, 14%);
+  font-size: 12px;
+
+  &.unspecified {
+    font-style: italic;
+    color: var(--color-gray-5);
+  }
+}
+
 /* Buttons */
 .btn {
   position: relative;
@@ -95,4 +117,28 @@
 .info {
   color: var(--song-item-btn-active-bg-color);
   filter: var(--song-item-btn-active-filter);
+}
+
+/* narrow screens: give the row's width to the title */
+@media (max-width: 42em) {
+  .container {
+    --song-item-btn-size: 36px;
+  }
+
+  .primary {
+    padding-left: var(--space-s);
+  }
+
+  .duration,
+  .language {
+    display: none;
+  }
+
+  .title {
+    font-size: 16px;
+  }
+
+  .artist {
+    font-size: 14px;
+  }
 }

@@ -5,6 +5,7 @@ import { useAppDispatch, useAppSelector } from 'store/hooks'
 import { scrollArtists, toggleArtistExpanded } from '../../modules/library'
 import getAlphaPickerMap from '../../selectors/getAlphaPickerMap'
 import getSongsStatus from '../../selectors/getSongsStatus'
+import getVisibleArtists from '../../selectors/getVisibleArtists'
 import PaddedList from 'components/PaddedList/PaddedList'
 import AlphaPicker from '../AlphaPicker/AlphaPicker'
 import ArtistItem from '../ArtistItem/ArtistItem'
@@ -62,9 +63,11 @@ const ArtistList = ({
   const { expandedArtists } = useAppSelector(state => state.library)
   const scrollOffset = useAppSelector(state => state.library.artistsScrollOffset)
   const alphaPickerMap = useAppSelector(getAlphaPickerMap)
-  const artists = useAppSelector(state => state.artists)
+  const artists = useAppSelector(getVisibleArtists)
+  const filterLanguage = useAppSelector(state => state.library.filterLanguage)
 
   const lastScrollOffsetRef = useRef(scrollOffset)
+  const lastFilterLanguageRef = useRef(filterLanguage)
   const listRef = useRef<ListImperativeAPI | null>(null)
 
   useEffect(() => {
@@ -72,6 +75,13 @@ const ArtistList = ({
       dispatch(scrollArtists(lastScrollOffsetRef.current))
     }
   }, [dispatch])
+
+  // a different language is a different list; start it at the top
+  useEffect(() => {
+    if (lastFilterLanguageRef.current === filterLanguage) return
+    lastFilterLanguageRef.current = filterLanguage
+    listRef.current?.scrollToRow({ index: 0, align: 'start' })
+  }, [filterLanguage])
 
   const rowHeight = (index: number) => {
     const artistId = artists.result[index]

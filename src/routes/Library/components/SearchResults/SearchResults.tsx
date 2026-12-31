@@ -12,6 +12,7 @@ import {
   providerSearchCancel,
   providerSearchRequest,
   scrollSearchResults,
+  LANGUAGE_UNSPECIFIED,
   type ProviderFetchView,
 } from '../../modules/library'
 import getSearchResults from '../../selectors/getSearchResults'
@@ -39,11 +40,11 @@ interface SearchResultsProps {
 interface CustomRowProps {
   highlight: RegExp | null
   filterStarred: boolean
+  filterLanguage: string | null
   songsResult: number[]
   songs: Record<number, Song>
   artists: Record<number, Artist>
   starredSongs: number[]
-  starredSongCounts: Record<number, number>
   isAdmin: boolean
   userId: number | null
   played: Set<number>
@@ -72,11 +73,11 @@ const RowComponent = ({
   style,
   highlight,
   filterStarred,
+  filterLanguage,
   songsResult,
   songs,
   artists,
   starredSongs,
-  starredSongCounts,
   isAdmin,
   userId,
   played,
@@ -106,6 +107,8 @@ const RowComponent = ({
         {' '}
         {filterStarred ? 'starred ' : ''}
         {songsResult.length === 1 ? 'song' : 'songs'}
+        {filterLanguage === LANGUAGE_UNSPECIFIED && ' with unspecified language'}
+        {filterLanguage && ` in ${filterLanguage}`}
       </div>
     )
   }
@@ -127,7 +130,6 @@ const RowComponent = ({
           isUpcoming={upcoming.has(songId) || currentSongId === songId}
           isStarred={starredSongs.includes(songId)}
           isAdmin={isAdmin}
-          numStars={starredSongCounts[songId] || 0}
           onSongQueue={onSongQueue}
           onSongStarClick={onSongStar}
           onSongInfo={onSongInfo}
@@ -227,6 +229,7 @@ const SearchResults = ({ ui }: SearchResultsProps) => {
   const {
     filterStr,
     filterStarred,
+    filterLanguage,
     isProviderSearchActive,
     providerSearchQuery,
     providerResults,
@@ -237,7 +240,6 @@ const SearchResults = ({ ui }: SearchResultsProps) => {
   const artists = useAppSelector(state => state.artists.entities)
   const songs = useAppSelector(state => state.songs.entities)
   const starredSongs = useAppSelector(state => ensureState(state.userStars).starredSongs)
-  const starredSongCounts = useAppSelector(state => state.starCounts.songs)
   const isAdmin = useAppSelector(state => state.user.isAdmin)
   const { played, upcoming, current } = useAppSelector(getSongsStatus)
   const scrollOffset = useAppSelector(state => state.library.searchScrollOffset)
@@ -266,8 +268,10 @@ const SearchResults = ({ ui }: SearchResultsProps) => {
   // enabled song providers offered for this query: those whose maxLibraryResults is null
   // (always) or at least the number of local matches (none while filtering by starred
   // songs, which are local by definition)
+  // providers don't report a language
+  const isLocalFilter = filterStarred || filterLanguage !== null
   const eligibleProviderIds = useMemo(
-    () => filterStarred
+    () => isLocalFilter
       ? []
       : providers.result.filter((id) => {
           const provider = providers.entities[id]
@@ -275,7 +279,7 @@ const SearchResults = ({ ui }: SearchResultsProps) => {
           if (!provider?.prefs.enabled || !song?.enabled) return false
           return song.maxLibraryResults === null || songsResult.length <= song.maxLibraryResults
         }),
-    [providers, songsResult.length, filterStarred],
+    [providers, songsResult.length, isLocalFilter],
   )
 
   const providerNames = useMemo(
@@ -320,8 +324,8 @@ const SearchResults = ({ ui }: SearchResultsProps) => {
     && providerSearchQuery === trimmedFilter
     && !isProviderSearchActive
 
-  // hidden (not cleared) while filtering by starred songs, so it returns when toggled off
-  const showOnlineSection = !filterStarred && (isProviderSearchActive || isProviderSearchDone
+  // hidden (not cleared) while filtering locally, so it returns when toggled off
+  const showOnlineSection = !isLocalFilter && (isProviderSearchActive || isProviderSearchDone
     || filteredProviderResults.length > 0 || providerErrors.length > 0)
   // once a search turns up results there's nothing to prompt for; the row only
   // persists to offer a retry when it came back empty
@@ -381,12 +385,12 @@ const SearchResults = ({ ui }: SearchResultsProps) => {
       rowComponent={RowComponent}
       rowProps={{
         filterStarred,
+        filterLanguage,
         highlight,
         songsResult,
         songs,
         artists,
         starredSongs,
-        starredSongCounts,
         isAdmin,
         userId: user.userId,
         played,

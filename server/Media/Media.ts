@@ -18,6 +18,7 @@ interface MediaRow {
   dateUpdated: number
   isPreferred?: number
   pitch?: number | null
+  language: string | null
   [key: string]: unknown
 }
 
@@ -31,6 +32,7 @@ export interface MediaIndexRow {
   rgTrackGain: number | null
   rgTrackPeak: number | null
   dateUpdated: number
+  language: string | null
 }
 
 class Media {
@@ -45,7 +47,7 @@ class Media {
    */
   static getPathIndex (pathId: number): { mediaIds: number[], byRelPath: Map<string, MediaIndexRow> } {
     const query = sql`
-      SELECT mediaId, songId, pathId, relPath, duration, rgTrackGain, rgTrackPeak, dateUpdated
+      SELECT mediaId, songId, pathId, relPath, duration, rgTrackGain, rgTrackPeak, dateUpdated, language
       FROM media
       WHERE pathId = ${pathId}
       ORDER BY mediaId

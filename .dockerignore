@@ -1,0 +1,19 @@
+.git
+.github
+.claude
+.vscode
+.playwright
+.playwright-cli
+build
+dist
+dockerfiles
+deploy
+# the client build uses docs/assets/fonts
+docs/*
+!docs/assets
+node_modules
+**/*.sqlite3*
+**/*.log
+**/*.tsbuildinfo
+mise.toml
+mise.local.toml

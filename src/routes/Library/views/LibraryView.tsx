@@ -9,11 +9,12 @@ import styles from './LibraryView.css'
 
 const LibraryView = () => {
   const { isAdmin } = useAppSelector(state => state.user)
-  const { isLoading, filterStr, filterStarred } = useAppSelector(state => state.library)
+  const { isLoading, filterStr, filterStarred, sortByLanguage } = useAppSelector(state => state.library)
   const songsResult = useAppSelector(state => state.songs.result)
   const ui = useAppSelector(state => state.ui)
 
-  const isSearching = !!filterStr.trim().length || filterStarred
+  // a language filter alone keeps the artist list (narrowed to that language)
+  const isSearching = !!filterStr.trim().length || filterStarred || sortByLanguage
 
   // ArtistList virtualizes rows against ui.headerHeight (the header includes
   // LibraryHeader on this route, measured async via ResizeObserver). Its saved

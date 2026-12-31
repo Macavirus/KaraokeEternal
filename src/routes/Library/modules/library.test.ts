@@ -1,10 +1,17 @@
 import { describe, it, expect } from 'vitest'
 import {
+  LIBRARY_PUSH,
   PROVIDER_FETCH_REQUEST,
   PROVIDER_FETCH_STATUS,
   PROVIDER_SEARCH_REQUEST,
 } from '../../../../shared/actionTypes.js'
-import libraryReducer, { providerFetchKey, type ProviderFetchView } from './library.js'
+import libraryReducer, {
+  providerFetchKey,
+  setFilterLanguage,
+  setFilterStr,
+  setSortByLanguage,
+  type ProviderFetchView,
+} from './library.js'
 
 const alice = { userId: 7, userDisplayName: 'Alice', userDateUpdated: 1700000000, timestamp: 1700000000 }
 const bob = { userId: 8, userDisplayName: 'Bob', userDateUpdated: 1700000000, timestamp: 1700000010 }
@@ -181,5 +188,56 @@ describe('library reducer — PROVIDER_SEARCH_REQUEST', () => {
     expect(state.providerFetches[providerFetchKey(1, 'a1')]).toBeUndefined()
     expect(state.providerFetches[providerFetchKey(1, 'b2')]).toMatchObject({ status: 'downloading' })
     expect(state.providerFetches[providerFetchKey(1, 'c3')]).toMatchObject({ status: 'error' })
+  })
+})
+
+describe('library reducer: language filter and sort', () => {
+  const push = (languages: (string | null)[]) => ({
+    type: LIBRARY_PUSH,
+    payload: {
+      version: 2,
+      songs: {
+        result: languages.map((_, i) => i),
+        entities: Object.fromEntries(languages.map((language, i) => [i, { songId: i, language }])),
+      },
+    },
+  })
+
+  it('defaults to no language filter or sort', () => {
+    const state = libraryReducer(undefined, { type: 'init' })
+    expect(state).toMatchObject({ filterLanguage: null, sortByLanguage: false })
+  })
+
+  it('sets the filter and sort, resetting the search scroll position', () => {
+    let state = { ...libraryReducer(undefined, { type: 'init' }), searchScrollOffset: 500 }
+    state = libraryReducer(state, setFilterLanguage('Nederlands'))
+    expect(state).toMatchObject({ filterLanguage: 'Nederlands', searchScrollOffset: 0 })
+
+    state = libraryReducer({ ...state, searchScrollOffset: 500 }, setSortByLanguage(true))
+    expect(state).toMatchObject({ sortByLanguage: true, searchScrollOffset: 0 })
+  })
+
+  it('keeps the language filter when search text changes', () => {
+    let state = libraryReducer(undefined, setFilterLanguage('Nederlands'))
+    state = libraryReducer(state, setFilterStr('bom'))
+    expect(state.filterLanguage).toBe('Nederlands')
+  })
+
+  it('keeps the filter across a library push that still has the language', () => {
+    let state = libraryReducer(undefined, setFilterLanguage('Nederlands'))
+    state = libraryReducer(state, push(['Nederlands', null]))
+    expect(state).toMatchObject({ filterLanguage: 'Nederlands', isLoading: false, version: 2 })
+
+    state = libraryReducer(libraryReducer(state, setFilterLanguage('')), push(['Nederlands', null]))
+    expect(state.filterLanguage).toBe('')
+  })
+
+  it('drops a filter whose language left the library after a rescan', () => {
+    let state = libraryReducer(undefined, setFilterLanguage('Nederlands'))
+    state = libraryReducer(state, push(['Dutch', null]))
+    expect(state.filterLanguage).toBeNull()
+
+    state = libraryReducer(libraryReducer(state, setFilterLanguage('')), push(['Dutch']))
+    expect(state.filterLanguage).toBeNull()
   })
 })

@@ -1,17 +1,16 @@
 import { createSelector } from '@reduxjs/toolkit'
-import { RootState } from 'store/store'
-
-const getArtists = (state: RootState) => state.artists
+import { indexLetter } from 'lib/indexLetter'
+import getVisibleArtists from './getVisibleArtists'
 
 const getAlphaPickerMap = createSelector(
-  [getArtists],
+  [getVisibleArtists],
   (artists) => {
     const map: Record<string, number> = { '#': 0 } // letters to row numbers
     const chars = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ'.split('')
     let c = 0
 
     artists.result.forEach((artistId, i) => {
-      const char = artists.entities[artistId].name[0].toUpperCase()
+      const char = indexLetter(artists.entities[artistId].name)
       const distance = chars.indexOf(char) - c
 
       if (distance >= 0) {

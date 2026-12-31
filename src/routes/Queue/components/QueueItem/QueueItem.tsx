@@ -34,7 +34,6 @@ interface QueueItemProps {
   pctPlayed: number
   queueId: number
   songId: number
-  starCount: number
   title: string
   userDateUpdated: number
   userDisplayName: string
@@ -65,7 +64,6 @@ const QueueItem = ({
   pctPlayed,
   queueId,
   songId,
-  starCount,
   title,
   userDateUpdated,
   userDisplayName,
@@ -181,7 +179,6 @@ const QueueItem = ({
             className={styles.btnStar}
             isStarred={isStarred}
             onClick={handleStarClick}
-            count={starCount}
           />
           {isInfoable && (
             <Button

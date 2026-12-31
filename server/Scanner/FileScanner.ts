@@ -1,6 +1,6 @@
 import path from 'path'
 import fsPromises from 'node:fs/promises'
-import { parseBuffer } from 'music-metadata'
+import { parseBuffer, parseFile } from 'music-metadata'
 import { unzip } from 'unzipit'
 import getLogger from '../lib/Log.js'
 import { getExt } from '../lib/util.js'
@@ -72,11 +72,11 @@ class FileScanner {
       row = res.result.length ? res.entities[res.result[0]] : undefined
     }
 
-    let buffer = await fsPromises.readFile(file)
-    let mimeType = fileTypes[getExt(file)].mimeType
+    const parseOpts = { duration: true, skipCovers: true }
+    let data: Awaited<ReturnType<typeof parseFile>>
 
     if (getExt(file) === '.zip') {
-      const { entries } = await unzip(new Uint8Array(buffer))
+      const { entries } = await unzip(new Uint8Array(await fsPromises.readFile(file)))
 
       const audioName = Object.keys(entries).find(f => !f.includes('/') && audioExts.includes(getExt(f)))
       if (!audioName) throw new Error(`no valid audio file ${JSON.stringify(audioExts)} found in archive`)
@@ -84,16 +84,14 @@ class FileScanner {
       const cdgName = Object.keys(entries).find(f => !f.includes('/') && getExt(f) === '.cdg')
       if (!cdgName) throw new Error('no .cdg sidecar found in archive')
 
-      buffer = Buffer.from(await entries[audioName].arrayBuffer())
-      mimeType = fileTypes[getExt(audioName)].mimeType
+      const buffer = Buffer.from(await entries[audioName].arrayBuffer())
+      data = await parseBuffer(buffer, fileTypes[getExt(audioName)].mimeType, parseOpts)
     } else {
       if (fileTypes[getExt(file)].requiresCDG && !(getCdgName(file))) throw new Error('no .cdg sidecar found')
-    }
 
-    const data = await parseBuffer(buffer, mimeType, {
-      duration: true,
-      skipCovers: true,
-    })
+      // reads only the parts the parser needs, not the whole (often huge) video
+      data = await parseFile(file, parseOpts)
+    }
 
     if (!data.format.duration) {
       throw new Error('could not determine duration')
@@ -122,6 +120,7 @@ class FileScanner {
       duration: Math.round(data.format.duration),
       rgTrackGain: data.common.replaygain_track_gain ? data.common.replaygain_track_gain.dB : null,
       rgTrackPeak: data.common.replaygain_track_peak ? data.common.replaygain_track_peak.ratio : null,
+      language: parsed.language || null,
     }
 
     if (row) {

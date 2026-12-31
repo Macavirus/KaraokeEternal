@@ -1,5 +1,6 @@
 import { createAction, createReducer } from '@reduxjs/toolkit'
 import type {
+  Song,
   ProviderFetchRequester,
   ProviderFetchStatus,
   ProviderFetchView,
@@ -10,6 +11,8 @@ import {
   LIBRARY_FILTER_STRING,
   LIBRARY_FILTER_STRING_RESET,
   LIBRARY_FILTER_TOGGLE_STARRED,
+  LIBRARY_FILTER_LANGUAGE,
+  LIBRARY_SORT_LANGUAGE,
   LIBRARY_PUSH,
   TOGGLE_ARTIST_EXPANDED,
   SCROLL_ARTISTS,
@@ -32,10 +35,16 @@ import {
 export const scrollArtists = createAction<number>(SCROLL_ARTISTS)
 export const scrollSearchResults = createAction<number>(SCROLL_SEARCH_RESULTS)
 export const toggleArtistExpanded = createAction<number>(TOGGLE_ARTIST_EXPANDED)
-const libraryPush = createAction<LibraryState>(LIBRARY_PUSH)
+const libraryPush = createAction<{ version: number, songs?: { entities: Record<number, Song> } }>(LIBRARY_PUSH)
+
+// filterLanguage value matching songs without a language
+export const LANGUAGE_UNSPECIFIED = ''
 
 export const resetFilterStr = createAction(LIBRARY_FILTER_STRING_RESET)
 export const toggleFilterStarred = createAction<void>(LIBRARY_FILTER_TOGGLE_STARRED)
+// null shows every language
+export const setFilterLanguage = createAction<string | null>(LIBRARY_FILTER_LANGUAGE)
+export const setSortByLanguage = createAction<boolean>(LIBRARY_SORT_LANGUAGE)
 export const setFilterStr = createAction(LIBRARY_FILTER_STRING, (payload: string) => ({
   payload,
   meta: {
@@ -86,6 +95,8 @@ export interface LibraryState {
   version: number
   filterStr: string
   filterStarred: boolean
+  filterLanguage: string | null
+  sortByLanguage: boolean
   artistsScrollOffset: number
   searchScrollOffset: number
   expandedArtists: number[]
@@ -101,6 +112,8 @@ const initialState: LibraryState = {
   version: 0,
   filterStr: '',
   filterStarred: false,
+  filterLanguage: null,
+  sortByLanguage: false,
   artistsScrollOffset: 0,
   searchScrollOffset: 0,
   expandedArtists: [],
@@ -139,6 +152,14 @@ const libraryReducer = createReducer(initialState, (builder) => {
       state.filterStarred = !state.filterStarred
       state.searchScrollOffset = 0
     })
+    .addCase(setFilterLanguage, (state, { payload }) => {
+      state.filterLanguage = payload
+      state.searchScrollOffset = 0
+    })
+    .addCase(setSortByLanguage, (state, { payload }) => {
+      state.sortByLanguage = payload
+      state.searchScrollOffset = 0
+    })
     .addCase(scrollArtists, (state, { payload }) => {
       state.artistsScrollOffset = payload
     })
@@ -151,11 +172,19 @@ const libraryReducer = createReducer(initialState, (builder) => {
       if (idx === -1) state.expandedArtists.push(payload)
       else state.expandedArtists.splice(idx, 1)
     })
-    .addCase(libraryPush, (state, { payload }) => ({
-      ...state,
-      isLoading: false,
-      version: payload.version,
-    }))
+    .addCase(libraryPush, (state, { payload }) => {
+      state.isLoading = false
+      state.version = payload.version
+
+      // a rescan may have removed the last song in the filtered language
+      const { filterLanguage } = state
+      if (filterLanguage === null || !payload.songs) return
+
+      const isPresent = Object.values(payload.songs.entities)
+        .some(song => (song.language ?? LANGUAGE_UNSPECIFIED) === filterLanguage)
+
+      if (!isPresent) state.filterLanguage = null
+    })
     .addCase(providerSearchRequest, (state, { payload }) => {
       state.providerSearchQuery = payload.query
       state.isProviderSearchActive = true
