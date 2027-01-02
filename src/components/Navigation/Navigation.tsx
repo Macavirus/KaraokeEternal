@@ -2,10 +2,12 @@ import React from 'react'
 import clsx from 'clsx'
 import { NavLink } from 'react-router'
 import Button from 'components/Button/Button'
+import ReactionPad from 'components/ReactionPad/ReactionPad'
 import styles from './Navigation.css'
 
 const Navigation = ({ ref }: { ref?: React.Ref<HTMLDivElement> }) => (
   <div className={clsx(styles.container, 'bg-blur')} ref={ref}>
+    <ReactionPad />
     <NavLink to='/library' replace className={({ isActive }) => clsx(isActive && styles.active)} aria-label='Library'>
       {({ isActive }) => (
         <Button

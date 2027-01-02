@@ -12,6 +12,7 @@ import RoomsSocket from './Rooms/socket.js'
 import Queue from './Queue/Queue.js'
 import QueueSocket from './Queue/socket.js'
 import ProvidersSocket, { disposeProviderSearch } from './Providers/socket.js'
+import ReactionsSocket from './Reactions/socket.js'
 import ProviderFetch from './Providers/ProviderFetch.js'
 import ProviderStatus from './Providers/ProviderStatus.js'
 import type { Prefs as PrefsType } from '../shared/types.js'
@@ -39,6 +40,7 @@ const handlers = {
   ...PrefsSocket,
   ...RoomsSocket,
   ...ProvidersSocket,
+  ...ReactionsSocket,
 }
 
 const { verify: jwtVerify } = jsonWebToken

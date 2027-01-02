@@ -54,6 +54,10 @@ export const PLAYER_LOAD = 'status/PLAYER_LOAD'
 export const PLAYER_PLAY = 'status/PLAYER_PLAY'
 export const PLAYER_VISUALIZER_ERROR = 'status/PLAYER_VISUALIZER_ERROR'
 
+// Reactions
+export const REACTION_SEND = 'server/REACTION_SEND'
+export const REACTION = 'player/REACTION'
+
 // User
 export const LOGIN = 'user/LOGIN'
 export const LOGOUT = 'user/LOGOUT'

@@ -14,7 +14,7 @@
     padding: var(--space-xs) 0;
   }
 
-  span {
+  a span {
     display: flex;
     justify-content: center;
     color: var(--btn-bg-color);

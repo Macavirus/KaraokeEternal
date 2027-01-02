@@ -21,6 +21,7 @@
     "src",
     "node_modules",
     "../server/**/*.test.ts",
+    "../shared/**/*.test.ts",
     "../server/lib/test-setup.ts"
   ]
 }

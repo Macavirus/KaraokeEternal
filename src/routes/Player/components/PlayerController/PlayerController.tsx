@@ -3,6 +3,7 @@ import { useAppDispatch, useAppSelector } from 'store/hooks'
 import Player from '../Player/Player'
 import PlayerTextOverlay from '../PlayerTextOverlay/PlayerTextOverlay'
 import PlayerQR from '../PlayerQR/PlayerQR'
+import PlayerReactions from '../PlayerReactions/PlayerReactions'
 import getRoundRobinQueue from 'routes/Queue/selectors/getRoundRobinQueue'
 import { playerLeave, playerError, playerLoadCurrent, playerPlay, playerStatus, type PlayerState } from '../../modules/player'
 import getRoomPrefs from '../../selectors/getRoomPrefs'
@@ -199,6 +200,12 @@ const PlayerController = (props: PlayerControllerProps) => {
         isErrored={player.isErrored}
         width={props.width}
         height={props.height}
+      />
+      <PlayerReactions
+        height={props.height}
+        isSoundEnabled={!!roomPrefs?.reactions?.isSoundEnabled}
+        isSpicy={!!roomPrefs?.reactions?.isSpicySoundEnabled}
+        volume={player.volume}
       />
       {roomPrefs?.qr?.isEnabled && (
         <PlayerQR

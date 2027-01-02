@@ -60,6 +60,10 @@ export interface IRoomPrefs {
   roles?: Record<number, {
     allowNew: boolean
   }>
+  reactions?: {
+    isSoundEnabled?: boolean
+    isSpicySoundEnabled?: boolean
+  }
 }
 
 export interface Room {

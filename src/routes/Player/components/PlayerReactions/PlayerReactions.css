@@ -1,0 +1,62 @@
+.container {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  pointer-events: none;
+  z-index: 2;
+}
+
+/* separate elements so the rise and sway transforms don't override each other */
+.floater {
+  position: absolute;
+  bottom: 0;
+  font-family: var(--font-family-emoji);
+  font-size: calc(var(--emoji-size) * var(--size));
+  line-height: 1;
+  translate: -50% 100%;
+  animation: reaction-rise cubic-bezier(0.2, 0.6, 0.4, 1) forwards;
+  will-change: transform, opacity;
+}
+
+.emoji {
+  display: inline-block;
+  animation: reaction-sway 1.4s ease-in-out infinite alternate;
+  filter: drop-shadow(0 2px 6px rgb(0 0 0 / 50%));
+}
+
+@keyframes reaction-rise {
+  0% {
+    opacity: 0;
+    transform: translateY(0) scale(0.6);
+  }
+
+  10% {
+    opacity: 1;
+    transform: translateY(calc(var(--rise) * 0.1)) scale(1);
+  }
+
+  70% {
+    opacity: 0.9;
+  }
+
+  100% {
+    opacity: 0;
+    transform: translateY(var(--rise)) scale(1.1);
+  }
+}
+
+@keyframes reaction-sway {
+  from {
+    transform: translateX(calc(var(--sway) * -0.35em)) rotate(calc(var(--sway) * -8deg));
+  }
+
+  to {
+    transform: translateX(calc(var(--sway) * 0.35em)) rotate(calc(var(--sway) * 8deg));
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .emoji {
+    animation: none;
+  }
+}
